@@ -41,11 +41,21 @@ function remetente(): { name?: string; email: string } {
 async function enviarViaBrevo(destinatario: string, assunto: string, corpo: string) {
   const from = remetente()
   if (!from.email) throw new Error('EMAIL_FROM não configurado (remetente verificado na Brevo).')
-  await axios.post(
-    'https://api.brevo.com/v3/smtp/email',
-    { sender: from, to: [{ email: destinatario }], subject: assunto, textContent: corpo },
-    { headers: { 'api-key': process.env.BREVO_API_KEY!, accept: 'application/json' }, timeout: 15_000 }
-  )
+  try {
+    await axios.post(
+      'https://api.brevo.com/v3/smtp/email',
+      { sender: from, to: [{ email: destinatario }], subject: assunto, textContent: corpo },
+      { headers: { 'api-key': process.env.BREVO_API_KEY!, accept: 'application/json' }, timeout: 15_000 }
+    )
+  } catch (e) {
+    // Repassa o motivo que a Brevo devolve (ex.: "Key not found", IP não autorizado), sem expor a chave.
+    if (axios.isAxiosError(e) && e.response) {
+      const dados = e.response.data as { code?: string; message?: string } | undefined
+      const motivo = dados?.message ?? dados?.code ?? JSON.stringify(dados)
+      throw new Error(`Brevo ${e.response.status}: ${motivo}`)
+    }
+    throw e
+  }
 }
 
 export async function enviarEmail(destinatario: string, assunto: string, corpo: string) {
