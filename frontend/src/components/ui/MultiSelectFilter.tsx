@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, ChevronDown } from 'lucide-react'
+import { Check, ChevronDown, Minus } from 'lucide-react'
 
 export interface FilterOption {
   id: string
@@ -37,6 +37,13 @@ export default function MultiSelectFilter({ label, options, selected, onChange }
 
   function alternar(id: string) {
     onChange(selected.includes(id) ? selected.filter((s) => s !== id) : [...selected, id])
+  }
+
+  /** Marca todas as opções do grupo (ex.: todo o ministério de Mídia) ou, se já estão todas marcadas, desmarca. */
+  function alternarGrupo(itens: FilterOption[]) {
+    const ids = itens.map((o) => o.id)
+    const todos = ids.every((id) => selected.includes(id))
+    onChange(todos ? selected.filter((s) => !ids.includes(s)) : [...selected, ...ids.filter((id) => !selected.includes(id))])
   }
 
   const temSelecao = selected.length > 0
@@ -79,13 +86,38 @@ export default function MultiSelectFilter({ label, options, selected, onChange }
             ) : (
               grupos.map((g, i) => (
                 <div key={`${g.nome}-${i}`}>
-                  {g.nome && <p className="px-3 pt-2 pb-1 text-xs font-medium text-gray-400">{g.nome}</p>}
+                  {g.nome && (() => {
+                    const marcados = g.itens.filter((o) => selected.includes(o.id)).length
+                    const todos = marcados === g.itens.length
+                    return (
+                      <label className="flex items-center gap-2.5 px-3 pt-2.5 pb-1 cursor-pointer hover:bg-gray-50">
+                        <input
+                          type="checkbox"
+                          checked={todos}
+                          ref={(el) => { if (el) el.indeterminate = marcados > 0 && !todos }}
+                          onChange={() => alternarGrupo(g.itens)}
+                          aria-label={`${g.nome}: marcar todos`}
+                          className="sr-only peer"
+                        />
+                        <span
+                          aria-hidden
+                          className={`w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 transition-colors
+                            peer-focus-visible:ring-2 peer-focus-visible:ring-primary-300
+                            ${todos ? 'bg-primary-500 border-primary-500 text-white' : marcados > 0 ? 'bg-primary-100 border-primary-500 text-primary-500' : 'border-gray-300 bg-white'}`}
+                        >
+                          {todos ? <Check size={12} strokeWidth={3} /> : marcados > 0 ? <Minus size={12} strokeWidth={3} /> : null}
+                        </span>
+                        <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">{g.nome}</span>
+                        <span className="ml-auto text-[11px] text-gray-400">todos</span>
+                      </label>
+                    )
+                  })()}
                   {g.itens.map((o) => {
                     const marcado = selected.includes(o.id)
                     return (
                       <label
                         key={o.id}
-                        className="flex items-center gap-2.5 px-3 py-1.5 text-sm text-gray-700 cursor-pointer hover:bg-gray-50"
+                        className={`flex items-center gap-2.5 py-1.5 pr-3 text-sm text-gray-700 cursor-pointer hover:bg-gray-50 ${g.nome ? 'pl-6' : 'pl-3'}`}
                       >
                         <input
                           type="checkbox"

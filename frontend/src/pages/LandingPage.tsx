@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Lock, MapPin } from 'lucide-react'
+import { Lock } from 'lucide-react'
 import api from '@/services/api'
 import { FOTOS_IGREJA, IGREJA, REDES_FALLBACK } from '@/config/igreja'
 import LogoIgreja from '@/components/marca/LogoIgreja'
@@ -111,16 +111,13 @@ export default function LandingPage() {
         <MaoAmigaPublicaPage embedded />
       </Secao>
 
-      <Secao id="localizacao" titulo="Onde estamos" subtitulo="Venha nos visitar. Será uma alegria receber você." fundo="bg-destaque-500">
+      <Secao id="localizacao" titulo="Onde estamos" subtitulo={config?.endereco || IGREJA.endereco} fundo="bg-destaque-500">
         <LocalizacaoSection />
       </Secao>
 
       <footer id="contato" className="px-4 py-10 bg-primary-700 text-destaque-200 text-sm text-center">
         <p className="font-semibold text-destaque-500">
           {IGREJA.nome} — {IGREJA.complemento}
-        </p>
-        <p className="mt-1 inline-flex items-center gap-1">
-          <MapPin size={14} aria-hidden /> {config?.endereco || IGREJA.endereco}
         </p>
         <div className="mt-6">
           <Link
