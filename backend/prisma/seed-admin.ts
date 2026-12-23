@@ -1,32 +1,14 @@
 /**
- * Preparação para PRODUÇÃO: cria o administrador e o catálogo básico (cargos, categorias,
- * conjuntos). Pode rodar várias vezes — não duplica nada e não troca a senha de quem já existe.
+ * Preparação para PRODUÇÃO: cria o administrador e o catálogo básico (cargos, ministérios,
+ * conjuntos — ver prisma/catalogo.ts). Pode rodar várias vezes — não duplica nada e não troca a senha de quem já existe.
  *
  *   ADMIN_EMAIL=pastor@igreja.org ADMIN_PASSWORD='uma-senha-forte-123' npm run db:seed:admin
  */
 import { PrismaClient } from '@prisma/client'
 import bcrypt from 'bcryptjs'
+import { garantirCatalogo } from './catalogo'
 
 const prisma = new PrismaClient()
-
-const CARGOS: [string, string][] = [
-  ['Pastor', 'Líder pastoral da igreja'],
-  ['Presbítero', 'Ancião da congregação'],
-  ['Diácono', 'Servo da congregação'],
-  ['Coord. Mocidade', 'Coordenador(a) do ministério de jovens'],
-  ['Auxiliar', 'Auxiliar da congregação'],
-  ['Secretária', 'Secretaria da igreja'],
-]
-const CATEGORIAS: [string, string][] = [
-  ['Professor(a) EBD — Irmãs', 'EBD'],
-  ['Professor(a) EBD — Irmãos', 'EBD'],
-  ['Professor(a) EBD — Juvenis', 'EBD'],
-  ['Professor(a) EBD — Crianças', 'EBD'],
-  ['Professor(a) EBD — Jovens', 'EBD'],
-  ['Músico', 'Louvor'],
-  ['Mídia', 'Mídia'],
-]
-const CONJUNTOS = ['Lírios dos Vales', 'Colunas de Prata', 'Filhas de Jerusalém', 'Oráculos de Deus']
 
 async function main() {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase()
@@ -50,10 +32,8 @@ async function main() {
     console.log(`✅ Administrador criado: ${email}`)
   }
 
-  for (const [nome, descricao] of CARGOS) await prisma.cargo.upsert({ where: { nome }, update: {}, create: { nome, descricao } })
-  for (const [nome, grupo] of CATEGORIAS) await prisma.categoria.upsert({ where: { nome }, update: {}, create: { nome, grupo } })
-  for (const nome of CONJUNTOS) await prisma.conjuntoMusical.upsert({ where: { nome }, update: {}, create: { nome } })
-  console.log('✅ Catálogo (cargos, categorias e conjuntos) em dia.')
+  await garantirCatalogo(prisma)
+  console.log('✅ Catálogo (cargos, ministérios e conjuntos) em dia.')
 }
 
 main()

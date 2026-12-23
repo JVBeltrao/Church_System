@@ -15,6 +15,7 @@ import dayjs from 'dayjs'
 import { formatarMoeda } from '@/utils/data'
 import OrdenacaoSelect from '@/components/ui/OrdenacaoSelect'
 import { compararData, compararTexto, ordenar, type OpcaoOrdenacao } from '@/utils/ordenacao'
+import { IGREJA } from '@/config/igreja'
 
 type Ordem = 'recentes' | 'antigas' | 'maior' | 'menor' | 'nome'
 const OPCOES_ORDEM: OpcaoOrdenacao<Ordem>[] = [
@@ -143,7 +144,7 @@ export default function CampanhaAdminPage() {
       <PageHeader
         title="Campanha"
         tabTitle="Campanha"
-        subtitle="Jardim Cidade Universitária — gerencie itens e confirme contribuições"
+        subtitle={`${IGREJA.complemento} — gerencie itens e confirme contribuições`}
         actions={<Button onClick={openCreate}>+ Novo item</Button>}
       />
 

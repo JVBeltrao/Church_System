@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Church, Lock, MapPin } from 'lucide-react'
+import { Lock, MapPin } from 'lucide-react'
 import api from '@/services/api'
 import { FOTOS_IGREJA, IGREJA, REDES_FALLBACK } from '@/config/igreja'
+import LogoIgreja from '@/components/marca/LogoIgreja'
 import MenuDrawer from '@/components/public/MenuDrawer'
 import EventosPublicosSection from '@/components/public/EventosPublicosSection'
 import RedesSociaisSection from '@/components/public/RedesSociaisSection'
@@ -64,7 +65,7 @@ export default function LandingPage() {
     <div className="min-h-screen bg-white">
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur flex items-center justify-between px-4 md:px-8 h-16 border-b border-gray-100">
         <Link to="/" className="flex items-center gap-2 min-w-0">
-          <Church className="text-primary-500 flex-shrink-0" size={26} />
+          <LogoIgreja tamanho={36} />
           <span className="font-semibold text-gray-900 text-sm md:text-base truncate">
             {IGREJA.nome} — {IGREJA.complemento}
           </span>
@@ -75,14 +76,14 @@ export default function LandingPage() {
       <GaleriaFotos
         fotos={FOTOS_IGREJA}
         titulo="Bem-vindo(a) à nossa igreja"
-        texto={config?.sobre ?? 'Uma comunidade de fé, acolhimento e serviço.'}
+        texto={config?.sobre || IGREJA.lema}
       />
 
       <Secao
         id="redes-sociais"
         titulo="Siga a nossa igreja"
         subtitulo="Acompanhe avisos, cultos e novidades pelas nossas redes."
-        fundo="bg-gray-50"
+        fundo="bg-destaque-300/40"
       >
         <RedesSociaisSection redes={redes} />
       </Secao>
@@ -93,9 +94,9 @@ export default function LandingPage() {
 
       <Secao
         id="campanha"
-        titulo="Campanha Jardim Cidade Universitária"
+        titulo={IGREJA.campanha}
         subtitulo="Cada contribuição ajuda a equipar nossa igreja. Escolha um item e colabore com o valor que puder."
-        fundo="bg-gray-50"
+        fundo="bg-destaque-300/40"
       >
         <CampanhaPublicaPage embedded />
       </Secao>
@@ -112,11 +113,9 @@ export default function LandingPage() {
         <p className="font-semibold text-white">
           {IGREJA.nome} — {IGREJA.complemento}
         </p>
-        {(config?.endereco || IGREJA.cidade) && (
-          <p className="mt-1 inline-flex items-center gap-1">
-            <MapPin size={14} /> {config?.endereco ?? IGREJA.cidade}
-          </p>
-        )}
+        <p className="mt-1 inline-flex items-center gap-1">
+          <MapPin size={14} aria-hidden /> {config?.endereco || IGREJA.endereco}
+        </p>
         <div className="mt-6">
           <Link
             to="/login"

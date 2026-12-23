@@ -14,6 +14,7 @@
  */
 import { PrismaClient, StatusMembro, TipoEvento, RecorrenciaEvento } from '@prisma/client'
 import bcrypt from 'bcryptjs'
+import { chaveFuncao, garantirCatalogo } from './catalogo'
 
 const prisma = new PrismaClient()
 
@@ -103,41 +104,8 @@ async function main() {
     },
   })
 
-  // ── Catálogo: cargos, categorias, conjuntos
-  const nomesCargos: [string, string][] = [
-    ['Pastor', 'Líder pastoral da igreja'],
-    ['Presbítero', 'Ancião da congregação'],
-    ['Diácono', 'Servo da congregação'],
-    ['Coord. Mocidade', 'Coordenador(a) do ministério de jovens'],
-    ['Auxiliar', 'Auxiliar da congregação'],
-    ['Secretária', 'Secretaria da igreja'],
-  ]
-  const cargo = new Map<string, string>()
-  for (const [nome, descricao] of nomesCargos) {
-    const c = await prisma.cargo.upsert({ where: { nome }, update: {}, create: { nome, descricao } })
-    cargo.set(nome, c.id)
-  }
-
-  const nomesCategorias: [string, string][] = [
-    ['Professor(a) EBD — Irmãs', 'EBD'],
-    ['Professor(a) EBD — Irmãos', 'EBD'],
-    ['Professor(a) EBD — Juvenis', 'EBD'],
-    ['Professor(a) EBD — Crianças', 'EBD'],
-    ['Professor(a) EBD — Jovens', 'EBD'],
-    ['Músico', 'Louvor'],
-    ['Mídia', 'Mídia'],
-  ]
-  const categoria = new Map<string, string>()
-  for (const [nome, grupo] of nomesCategorias) {
-    const c = await prisma.categoria.upsert({ where: { nome }, update: {}, create: { nome, grupo } })
-    categoria.set(nome, c.id)
-  }
-
-  const conjunto = new Map<string, string>()
-  for (const nome of ['Lírios dos Vales', 'Colunas de Prata', 'Filhas de Jerusalém', 'Oráculos de Deus']) {
-    const c = await prisma.conjuntoMusical.upsert({ where: { nome }, update: {}, create: { nome } })
-    conjunto.set(nome, c.id)
-  }
+  // ── Catálogo: cargos, ministérios e conjuntos (prisma/catalogo.ts)
+  const { cargos: cargo, funcoes: categoria, conjuntos: conjunto } = await garantirCatalogo(prisma)
 
   const idDe = (mapa: Map<string, string>, nome: string): string => {
     const id = mapa.get(nome)
@@ -159,24 +127,27 @@ async function main() {
     categorias?: string[]
     conjuntos?: string[]
   }
-  const EBD = (s: string) => `Professor(a) EBD — ${s}`
+  const EBD = (s: string) => chaveFuncao('EBD', `Professor(a) — ${s}`)
+  const LOUVOR = (s: string) => chaveFuncao('Louvor', s)
+  const MIDIA = (s: string) => chaveFuncao('Mídia', s)
+  const ORACAO = (s: string) => chaveFuncao('Oração', s)
   const membrosDemo: MembroDemo[] = [
     { nome: 'Roberto Silva', aniv: 12, ano: 1970, tel: '83999990001', email: 'pastor@igreja.com', cargos: ['Pastor', 'Presbítero'] },
-    { nome: 'Maria Rodrigues', aniv: 0, ano: 1985, tel: '83999990002', cargos: ['Secretária'], categorias: ['Músico'], conjuntos: ['Filhas de Jerusalém'] },
-    { nome: 'João Pedro Lima', aniv: 1, ano: 1995, tel: '83999990003', cargos: ['Auxiliar'], categorias: [EBD('Jovens'), 'Mídia'], semImagem: true },
-    { nome: 'Carlos Ferreira', aniv: 5, ano: 1978, tel: '83999990004', cargos: ['Diácono'] },
-    { nome: 'Helena Souza', aniv: 7, ano: 1992, tel: '83999990005', cargos: ['Coord. Mocidade'], categorias: [EBD('Juvenis')] },
-    { nome: 'Paulo Henrique Gomes', aniv: 9, ano: 1980, tel: '83999990006', cargos: ['Presbítero'], categorias: ['Músico'], conjuntos: ['Colunas de Prata'] },
+    { nome: 'Maria Rodrigues', aniv: 0, ano: 1985, tel: '83999990002', cargos: ['Secretário'], categorias: [LOUVOR('Músico')], conjuntos: ['Filhas de Jerusalém'] },
+    { nome: 'João Pedro Lima', aniv: 1, ano: 1995, tel: '83999990003', cargos: ['Auxiliar'], categorias: [EBD('Jovens'), MIDIA('Mídia')], semImagem: true },
+    { nome: 'Carlos Ferreira', aniv: 5, ano: 1978, tel: '83999990004', cargos: ['Diácono'], categorias: [MIDIA('Som')] },
+    { nome: 'Helena Souza', aniv: 7, ano: 1992, tel: '83999990005', cargos: ['Coordenador'], categorias: [EBD('Juvenis')] },
+    { nome: 'Paulo Henrique Gomes', aniv: 9, ano: 1980, tel: '83999990006', cargos: ['Presbítero'], categorias: [LOUVOR('Músico')], conjuntos: ['Colunas de Prata'] },
     { nome: 'Lúcia Fernandes', aniv: 15, ano: 1968, tel: '83999990007', cargos: ['Auxiliar'], categorias: [EBD('Irmãs')], conjuntos: ['Filhas de Jerusalém'] },
-    { nome: 'Marcos Vinícius Alves', aniv: 21, ano: 1999, tel: '83999990008', cargos: ['Diácono'], categorias: ['Mídia'], semImagem: true },
-    { nome: 'Sandra Oliveira', aniv: 28, ano: 1983, tel: '83999990009', cargos: ['Secretária'], categorias: [EBD('Crianças')] },
-    { nome: 'Rafaela Barbosa', aniv: 45, ano: 2001, tel: '83999990010', cargos: ['Auxiliar'], categorias: ['Músico'], conjuntos: ['Lírios dos Vales'] },
-    { nome: 'Gabriel Nunes', aniv: 60, ano: 1997, tel: '83999990011', categorias: [EBD('Jovens'), 'Músico'], conjuntos: ['Oráculos de Deus'] },
+    { nome: 'Marcos Vinícius Alves', aniv: 21, ano: 1999, tel: '83999990008', cargos: ['Diácono'], categorias: [MIDIA('Mídia')], semImagem: true },
+    { nome: 'Sandra Oliveira', aniv: 28, ano: 1983, tel: '83999990009', cargos: ['Secretário'], categorias: [EBD('Crianças')] },
+    { nome: 'Rafaela Barbosa', aniv: 45, ano: 2001, tel: '83999990010', cargos: ['Auxiliar'], categorias: [LOUVOR('Músico')], conjuntos: ['Lírios dos Vales'] },
+    { nome: 'Gabriel Nunes', aniv: 60, ano: 1997, tel: '83999990011', categorias: [EBD('Jovens'), LOUVOR('Músico')], conjuntos: ['Oráculos de Deus'] },
     { nome: 'José Santos', aniv: 100, ano: 1962, tel: '83999990012', categorias: [EBD('Irmãos')] },
-    { nome: 'Elias Cardoso', aniv: 250, ano: 1974, tel: '83999990013', cargos: ['Presbítero'], conjuntos: ['Colunas de Prata'] },
+    { nome: 'Elias Cardoso', aniv: 250, ano: 1974, tel: '83999990013', cargos: ['Evangelista'], categorias: [ORACAO('Círculo de oração')], conjuntos: ['Colunas de Prata'] },
     // Inativos (mudaram de cidade, afastados...) — mostram o filtro de situação
-    { nome: 'Ana Beatriz Costa', aniv: 2, ano: 1990, email: 'ana.costa@email.com', status: StatusMembro.INATIVO, categorias: ['Músico'], conjuntos: ['Lírios dos Vales', 'Colunas de Prata', 'Filhas de Jerusalém'] },
-    { nome: 'Tiago Monteiro', aniv: 3, ano: 1988, tel: '83999990014', status: StatusMembro.INATIVO, cargos: ['Diácono'], categorias: ['Músico'], conjuntos: ['Oráculos de Deus'] },
+    { nome: 'Ana Beatriz Costa', aniv: 2, ano: 1990, email: 'ana.costa@email.com', status: StatusMembro.INATIVO, categorias: [LOUVOR('Músico')], conjuntos: ['Lírios dos Vales', 'Colunas de Prata', 'Filhas de Jerusalém'] },
+    { nome: 'Tiago Monteiro', aniv: 3, ano: 1988, tel: '83999990014', status: StatusMembro.INATIVO, cargos: ['Diácono'], categorias: [LOUVOR('Músico')], conjuntos: ['Oráculos de Deus'] },
     { nome: 'Débora Martins', aniv: 200, ano: 1993, tel: '83999990015', status: StatusMembro.INATIVO },
   ]
 

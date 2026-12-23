@@ -28,7 +28,7 @@ const tons: Record<Tom, string> = {
   amber: 'border-amber-500 bg-amber-50 text-amber-800',
 }
 
-/** Opção marcável (check) usada para cargos, categorias e conjuntos */
+/** Opção marcável (check) usada para cargos, ministérios e conjuntos */
 function Opcao({ ativo, tom, onClick, children }: { ativo: boolean; tom: Tom; onClick: () => void; children: React.ReactNode }) {
   return (
     <button
@@ -132,7 +132,7 @@ export default function MembroFormModal({ open, editing, cargos, categorias, con
     }
   }
 
-  // Categorias agrupadas (EBD, Louvor, Mídia...)
+  // Funções agrupadas por ministério (EBD, Louvor, Mídia...)
   const gruposCategoria = categorias.reduce<{ nome: string | null; itens: Categoria[] }[]>((acc, c) => {
     const nome = c.grupo ?? null
     const g = acc.find((x) => x.nome === nome)
@@ -193,7 +193,7 @@ export default function MembroFormModal({ open, editing, cargos, categorias, con
           </div>
 
           <div>
-            <p className="text-xs font-medium text-gray-600 mb-2">Categorias</p>
+            <p className="text-xs font-medium text-gray-600 mb-2">Ministérios</p>
             <div className="space-y-2.5">
               {gruposCategoria.map((g) => (
                 <div key={g.nome ?? 'sem-grupo'}>

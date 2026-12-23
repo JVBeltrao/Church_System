@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Check, Copy, Minus, Plus } from 'lucide-react'
 import api from '@/services/api'
-import { MAO_AMIGA } from '@/config/igreja'
+import { MAO_AMIGA, chavePixParaCopiar } from '@/config/igreja'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 
 const VALORES_PIX = [20, 50, 100]
+/** Sem WhatsApp configurado, o doador só registra o Pix; a tesouraria confere pelo extrato. */
+const TEM_WHATSAPP = MAO_AMIGA.whatsapp.replace(/\D/g, '').length > 0
 const ITENS_ACEITOS = ['Arroz (pacote 5 kg)', 'Feijão (pacote 1 kg)', 'Macarrão', 'Óleo de cozinha', 'Leite em pó', 'Açúcar']
 
 interface MetaCesta {
@@ -50,7 +52,7 @@ export default function MaoAmigaPublicaPage({ embedded = false }: Props) {
   const [nomePix, setNomePix] = useState('')
   const [enviandoPix, setEnviandoPix] = useState(false)
   const [erroPix, setErroPix] = useState('')
-  const [pixEnviado, setPixEnviado] = useState<{ nome: string; valor: number; link: string } | null>(null)
+  const [pixEnviado, setPixEnviado] = useState<{ nome: string; valor: number; link: string | null } | null>(null)
   const [copiado, setCopiado] = useState(false)
 
   const carregarMetas = useCallback(() => {
@@ -111,7 +113,7 @@ export default function MaoAmigaPublicaPage({ embedded = false }: Props) {
 
   async function copiarChave() {
     try {
-      await navigator.clipboard.writeText(MAO_AMIGA.chavePix)
+      await navigator.clipboard.writeText(chavePixParaCopiar(MAO_AMIGA.chavePix))
       setCopiado(true)
       setTimeout(() => setCopiado(false), 2000)
     } catch {
@@ -126,12 +128,15 @@ export default function MaoAmigaPublicaPage({ embedded = false }: Props) {
     setEnviandoPix(true)
     try {
       await api.post('/publico/mao-amiga/pix', { nomeDoador: nomePix.trim(), valor: valorPixFinal })
-      const msg = encodeURIComponent(
-        `Olá! Sou ${nomePix.trim()} e fiz um Pix de ${fmtReais(valorPixFinal)} para o Projeto Mão Amiga. Segue o comprovante.`
-      )
-      const link = `https://wa.me/${MAO_AMIGA.whatsapp.replace(/\D/g, '')}?text=${msg}`
+      let link: string | null = null
+      if (TEM_WHATSAPP) {
+        const msg = encodeURIComponent(
+          `Olá! Sou ${nomePix.trim()} e fiz um Pix de ${fmtReais(valorPixFinal)} para o Projeto Mão Amiga. Segue o comprovante.`
+        )
+        link = `https://wa.me/${MAO_AMIGA.whatsapp.replace(/\D/g, '')}?text=${msg}`
+      }
       setPixEnviado({ nome: nomePix.trim(), valor: valorPixFinal, link })
-      window.open(link, '_blank')
+      if (link) window.open(link, '_blank')
     } catch (e) {
       setErroPix(mensagemErro(e, 'Não foi possível registrar o Pix. Tente novamente.'))
     } finally {
@@ -312,16 +317,21 @@ export default function MaoAmigaPublicaPage({ embedded = false }: Props) {
               <p className="text-3xl mb-2">🙏</p>
               <p className="font-semibold text-green-700">Obrigado, {pixEnviado.nome}!</p>
               <p className="text-sm text-gray-600 mt-1">
-                Registramos seu Pix de <strong>{fmtReais(pixEnviado.valor)}</strong>. Envie o comprovante pelo WhatsApp para a conferência.
+                Registramos seu Pix de <strong>{fmtReais(pixEnviado.valor)}</strong>.{' '}
+                {pixEnviado.link
+                  ? 'Envie o comprovante pelo WhatsApp para a conferência.'
+                  : `A tesouraria confere o valor no extrato. Se quiser, mostre o comprovante ${MAO_AMIGA.entrega}.`}
               </p>
-              <a
-                href={pixEnviado.link}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-lg bg-green-600 text-white text-sm font-medium hover:bg-green-700"
-              >
-                📱 Abrir WhatsApp
-              </a>
+              {pixEnviado.link && (
+                <a
+                  href={pixEnviado.link}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-lg bg-green-600 text-white text-sm font-medium hover:bg-green-700"
+                >
+                  📱 Abrir WhatsApp
+                </a>
+              )}
               <div>
                 <button
                   type="button"
@@ -380,7 +390,7 @@ export default function MaoAmigaPublicaPage({ embedded = false }: Props) {
               </div>
 
               <div>
-                <p className="text-xs font-medium text-gray-600 mb-2">3. Registre e envie o comprovante</p>
+                <p className="text-xs font-medium text-gray-600 mb-2">{TEM_WHATSAPP ? '3. Registre e envie o comprovante' : '3. Registre a sua doação'}</p>
                 <div className="space-y-3">
                   <Input label="Seu nome" value={nomePix} onChange={(e) => setNomePix(e.target.value)} placeholder="Para registrar a sua doação" />
                   {valorPixFinal > 0 && (
@@ -393,7 +403,7 @@ export default function MaoAmigaPublicaPage({ embedded = false }: Props) {
                     disabled={enviandoPix}
                     className="w-full justify-center !bg-green-600 hover:!bg-green-700"
                   >
-                    📱 Registrar e enviar comprovante no WhatsApp
+                    {TEM_WHATSAPP ? '📱 Registrar e enviar comprovante no WhatsApp' : 'Registrar minha doação'}
                   </Button>
                 </div>
               </div>

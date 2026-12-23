@@ -198,10 +198,10 @@ export async function aniversariantes(req: Request, res: Response) {
   return res.json(comAniversario)
 }
 
-// ─── Categorias e Conjuntos (listagem para popular formulário/filtros) ────────
+// ─── Ministérios (tabela categorias) e Conjuntos: listagem para formulário/filtros ─
 
 export async function listarCategorias(_req: Request, res: Response) {
-  const categorias = await prisma.categoria.findMany({ orderBy: { nome: 'asc' } })
+  const categorias = await prisma.categoria.findMany({ orderBy: [{ grupo: 'asc' }, { nome: 'asc' }] })
   return res.json(categorias)
 }
 

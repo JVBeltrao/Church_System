@@ -6,6 +6,7 @@ import Modal from '@/components/ui/Modal'
 import Input from '@/components/ui/Input'
 import Spinner from '@/components/ui/Spinner'
 import { formatarMoeda } from '@/utils/data'
+import { IGREJA } from '@/config/igreja'
 
 const valoresSugeridos = [50, 100, 250, 500]
 
@@ -86,7 +87,7 @@ export default function CampanhaPublicaPage({ embedded = false }: Props) {
   }
 
   function abrirWhatsApp(item: ItemCampanha) {
-    const msg = encodeURIComponent(`Olá! Quero enviar o comprovante da minha contribuição para o item "${item.nome}" da Campanha Jardim Cidade Universitária.`)
+    const msg = encodeURIComponent(`Olá! Quero enviar o comprovante da minha contribuição para o item "${item.nome}" da ${IGREJA.campanha}.`)
     window.open(`https://wa.me/${item.whatsappTesoureiro}?text=${msg}`, '_blank')
   }
 
@@ -101,7 +102,7 @@ export default function CampanhaPublicaPage({ embedded = false }: Props) {
       {!embedded && (
         <div className="bg-primary-600 text-white py-10 px-4 text-center">
           <div className="text-4xl mb-3">⛪</div>
-          <h1 className="text-2xl font-bold">Campanha Jardim Cidade Universitária</h1>
+          <h1 className="text-2xl font-bold">{IGREJA.campanha}</h1>
           <p className="text-primary-200 mt-2 max-w-md mx-auto text-sm">Cada contribuição ajuda a equipar nossa igreja. Escolha um item e colabore com o valor que puder.</p>
         </div>
       )}

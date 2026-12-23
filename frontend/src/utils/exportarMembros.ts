@@ -1,6 +1,7 @@
 import type { Membro } from '@/types'
 import { mascararTelefone } from './mascaraTelefone'
 import { formatarData } from './data'
+import { rotuloMinisterio } from './ministerio'
 
 /** Campo de CSV: entre aspas quando precisa, com aspas internas duplicadas. */
 function campo(valor: string): string {
@@ -12,7 +13,7 @@ function campo(valor: string): string {
  * separador ";" e BOM UTF-8 (para os acentos aparecerem certos).
  */
 export function gerarCsvMembros(membros: Membro[]): string {
-  const cabecalho = ['Nome', 'Telefone', 'E-mail', 'Data de nascimento', 'Situação', 'Cargos', 'Categorias', 'Conjuntos', 'Endereço', 'Não quer imagem gravada']
+  const cabecalho = ['Nome', 'Telefone', 'E-mail', 'Data de nascimento', 'Situação', 'Cargos', 'Ministérios', 'Conjuntos', 'Endereço', 'Não quer imagem gravada']
   const linhas = membros.map((m) => [
     m.nomeCompleto,
     m.telefone ? mascararTelefone(m.telefone) : '',
@@ -20,7 +21,7 @@ export function gerarCsvMembros(membros: Membro[]): string {
     m.dataNascimento ? formatarData(m.dataNascimento) : '',
     m.status === 'ATIVO' ? 'Ativo' : 'Inativo',
     m.cargos.map((c) => c.cargo.nome).join(', '),
-    m.categorias.map((c) => c.categoria.nome).join(', '),
+    m.categorias.map((c) => rotuloMinisterio(c.categoria)).join(', '),
     m.conjuntos.map((c) => c.conjunto.nome).join(', '),
     m.endereco ?? '',
     m.naoQuerImagemGravada ? 'Sim' : 'Não',

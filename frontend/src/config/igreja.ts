@@ -1,19 +1,50 @@
-// Dados institucionais exibidos na página pública.
-// Os valores vindos da API (/publico/config) têm prioridade; estes são o plano B
-// caso o administrador ainda não os tenha cadastrado no banco.
-// Preencha com os perfis oficiais da igreja.
+// ─── Identidade da igreja ──────────────────────────────────────────────────────
+// Tudo o que identifica a igreja fica NESTE arquivo: nome, contatos, cores, logo, fotos e
+// textos da página pública. Nenhuma tela escreve o nome da igreja direto no código.
+// Para usar o NEEMIAS em outra igreja, basta editar este arquivo e trocar os arquivos de
+// frontend/public/marca/ (logo.png, favicon.png e apple-touch-icon.png).
+//
+// Os valores cadastrados no banco (/publico/config) têm prioridade sobre os daqui; estes
+// valem enquanto o administrador ainda não os cadastrou.
+
+/** O sistema em si (aparece no login, no menu do painel e no título da aba). */
+export const SISTEMA = {
+  nome: 'NEEMIAS',
+  descricao: 'Núcleo Eclesiástico de Eventos, Membros, Infraestrutura e Ação Social',
+}
 
 export const IGREJA = {
   nome: 'Assembleia de Deus',
   complemento: 'Jardim Cidade Universitária',
+  /** Forma curta, usada onde há pouco espaço (login, título da aba). */
+  nomeCurto: 'AD Jardim Cidade Universitária',
   cidade: 'João Pessoa — PB',
+  endereco: 'Rua Rejane Freire Correia, 596 — João Pessoa, PB',
+  /** Frase de boas-vindas da página pública. */
+  lema: 'Uma família que partilha a vida e caminha com Cristo.',
+  /** Arquivo em frontend/public/ */
+  logo: '/marca/logo.png',
+  /** Nome da campanha de arrecadação exibida na página pública e no painel. */
+  campanha: 'Campanha Jardim Cidade Universitária',
+}
+
+/**
+ * Cores da marca, em hexadecimal. A paleta completa (tons claros e escuros) é gerada a partir
+ * delas em src/config/tema.ts.
+ *  - primaria: botões, links, destaques (azul da logo)
+ *  - destaque: fundos suaves das seções da página pública (bege da logo)
+ */
+export const CORES = {
+  primaria: '#253667',
+  destaque: '#FCE6CE',
 }
 
 export const REDES_FALLBACK = {
   instagramUrl: 'https://www.instagram.com/adpb_jcu/',
   facebookUrl: 'https://www.facebook.com/adpb.jcu',
   youtubeUrl: 'https://www.youtube.com/@adpbjardimcidadeuniversitaria',
-  whatsappContato: '5583999990010',
+  /** Vazio = o bloco de WhatsApp não aparece. Formato: 55 + DDD + número, só dígitos. */
+  whatsappContato: '',
 }
 
 // Fotos da seção inicial da página pública (carrossel).
@@ -39,8 +70,16 @@ export const FOTOS_IGREJA: { src: string; alt: string; legenda?: string }[] = [
 
 // Projeto Mão Amiga (página pública)
 export const MAO_AMIGA = {
-  chavePix: 'cesta.solidaria@gmail.com',
-  // O comprovante do Pix é enviado para o mesmo WhatsApp de contato da igreja
+  /** Chave Pix do tipo telefone: exibida como está e copiada só com os dígitos. */
+  chavePix: '(83) 99694-1235',
+  /** WhatsApp para receber o comprovante do Pix. Vazio = sem botão de WhatsApp. */
   whatsapp: REDES_FALLBACK.whatsappContato,
-  entrega: 'na secretaria da igreja, de segunda a sábado, das 8h às 17h',
+  entrega: 'na igreja, nos horários de culto',
+}
+
+/** Chave Pix de telefone no formato que os bancos aceitam ao colar: +55 seguido dos dígitos. */
+export function chavePixParaCopiar(chave: string): string {
+  const digitos = chave.replace(/\D/g, '')
+  const ehTelefone = /^\(?\d{2}\)?\s?9?\d{4}-?\d{4}$/.test(chave.trim())
+  return ehTelefone ? `+55${digitos}` : chave.trim()
 }

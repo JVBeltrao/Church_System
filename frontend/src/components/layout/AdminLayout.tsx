@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Outlet, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import api from '@/services/api'
-import { Menu, LayoutDashboard, Users, Cake, CalendarDays, Wrench, Gift, HeartHandshake, KeyRound, LogOut, Church, ExternalLink } from 'lucide-react'
+import { Menu, LayoutDashboard, Users, Cake, CalendarDays, Wrench, Gift, HeartHandshake, KeyRound, LogOut, ExternalLink } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import AlterarSenhaModal from './AlterarSenhaModal'
+import { IGREJA, SISTEMA } from '@/config/igreja'
+import LogoIgreja from '@/components/marca/LogoIgreja'
 
 // Cada módulo tem a sua cor (a mesma dos indicadores do dashboard)
 const nav = [
@@ -54,8 +56,11 @@ export default function AdminLayout() {
         aria-label="Menu principal"
       >
         <div className="h-14 flex items-center gap-2.5 px-4 border-b border-gray-100">
-          <span className="w-8 h-8 rounded-lg bg-primary-500 text-white flex items-center justify-center"><Church size={18} aria-hidden /></span>
-          <span className="text-sm font-semibold text-gray-800 leading-tight">Gestão Igreja</span>
+          <LogoIgreja tamanho={32} />
+          <span className="leading-tight min-w-0">
+            <span className="block text-sm font-semibold text-gray-800">{SISTEMA.nome}</span>
+            <span className="block text-[11px] text-gray-500 truncate">{IGREJA.nomeCurto}</span>
+          </span>
         </div>
         <nav className="flex-1 p-2 space-y-0.5 overflow-y-auto">
           {nav.map(({ to, label, icon: Icon, cor, ativo }) => (
@@ -108,7 +113,7 @@ export default function AdminLayout() {
           >
             <Menu size={20} />
           </button>
-          <span className="text-sm font-semibold text-gray-800">Gestão Igreja</span>
+          <span className="text-sm font-semibold text-gray-800">{SISTEMA.nome}</span>
         </header>
         <main id="conteudo" className="flex-1 overflow-y-auto print:overflow-visible" tabIndex={-1}>
           <Outlet />

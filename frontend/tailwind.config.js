@@ -1,14 +1,16 @@
 /** @type {import('tailwindcss').Config} */
+
+// As cores vêm de variáveis CSS geradas em src/config/tema.ts a partir de CORES (src/config/igreja.ts).
+const tons = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900]
+const paleta = (nome) => Object.fromEntries(tons.map((t) => [t, `rgb(var(--cor-${nome}-${t}) / <alpha-value>)`]))
+
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        primary: {
-          50:  '#EEEDFE', 100: '#D5D3FC', 200: '#ABA8F9',
-          300: '#817CF6', 400: '#5751F3', 500: '#534AB7',
-          600: '#3C3489', 700: '#2A255E', 800: '#1A1638', 900: '#0D0B1C',
-        },
+        primary: paleta('primaria'),
+        destaque: paleta('destaque'),
       },
     },
   },

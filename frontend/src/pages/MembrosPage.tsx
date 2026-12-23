@@ -15,6 +15,7 @@ import OrdenacaoSelect from '@/components/ui/OrdenacaoSelect'
 import { compararData, compararTexto, diasAteAniversario, ordenar, type OpcaoOrdenacao } from '@/utils/ordenacao'
 import { baixarArquivo, gerarCsvMembros, listaEmails, listaTelefones } from '@/utils/exportarMembros'
 import dayjs from 'dayjs'
+import { rotuloMinisterio } from '@/utils/ministerio'
 
 type OrdemMembros = 'nome' | 'nome-desc' | 'aniversario' | 'recentes' | 'antigos'
 const OPCOES_ORDEM_MEMBROS: OpcaoOrdenacao<OrdemMembros>[] = [
@@ -163,7 +164,7 @@ export default function MembrosPage() {
 
   const nomeDe = {
     cargo: (id: string) => cargos.find((c) => c.id === id)?.nome ?? '',
-    categoria: (id: string) => categorias.find((c) => c.id === id)?.nome ?? '',
+    categoria: (id: string) => { const c = categorias.find((x) => x.id === id); return c ? rotuloMinisterio(c) : '' },
     conjunto: (id: string) => conjuntos.find((c) => c.id === id)?.nome ?? '',
   }
   const chips = [
@@ -307,7 +308,7 @@ export default function MembrosPage() {
           </div>
 
           <MultiSelectFilter label="Cargos" options={cargos.map((c) => ({ id: c.id, label: c.nome }))} selected={cargoIds} onChange={setCargoIds} />
-          <MultiSelectFilter label="Categorias" options={categorias.map((c) => ({ id: c.id, label: c.nome, grupo: c.grupo }))} selected={categoriaIds} onChange={setCategoriaIds} />
+          <MultiSelectFilter label="Ministérios" options={categorias.map((c) => ({ id: c.id, label: c.nome, grupo: c.grupo }))} selected={categoriaIds} onChange={setCategoriaIds} />
           <MultiSelectFilter label="Conjuntos" options={conjuntos.map((c) => ({ id: c.id, label: c.nome }))} selected={conjuntoIds} onChange={setConjuntoIds} />
           <OrdenacaoSelect value={ordem} onChange={setOrdem} opcoes={OPCOES_ORDEM_MEMBROS} className="ml-auto" />
         </div>
@@ -398,7 +399,7 @@ export default function MembrosPage() {
               <thead className="bg-gray-50 border-b border-gray-200">
                 <tr>
                   <th className="w-10 pl-4 py-3"><span className="sr-only">Selecionar</span></th>
-                  {['Membro', 'Cargos', 'Categorias e conjuntos', 'Aniversário', 'Situação'].map((h) => (
+                  {['Membro', 'Cargos', 'Ministérios e conjuntos', 'Aniversário', 'Situação'].map((h) => (
                     <th key={h} className="text-left px-4 py-3 text-xs font-medium text-gray-500">{h}</th>
                   ))}
                   <th className="px-4 py-3"><span className="sr-only">Ações</span></th>
@@ -428,7 +429,7 @@ export default function MembrosPage() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap gap-1">
-                        <Etiquetas itens={m.categorias.map((c) => c.categoria.nome)} variant="blue" />
+                        <Etiquetas itens={m.categorias.map((c) => rotuloMinisterio(c.categoria))} variant="blue" />
                         <Etiquetas itens={m.conjuntos.map((c) => c.conjunto.nome)} variant="amber" prefixo="♪ " />
                         {m.categorias.length + m.conjuntos.length === 0 && <span className="text-gray-300">—</span>}
                       </div>
@@ -464,7 +465,7 @@ export default function MembrosPage() {
                 {(m.cargos.length + m.categorias.length + m.conjuntos.length > 0) && (
                   <div className="flex flex-wrap gap-1 mt-2.5">
                     <Etiquetas itens={m.cargos.map((c) => c.cargo.nome)} variant="purple" />
-                    <Etiquetas itens={m.categorias.map((c) => c.categoria.nome)} variant="blue" />
+                    <Etiquetas itens={m.categorias.map((c) => rotuloMinisterio(c.categoria))} variant="blue" />
                     <Etiquetas itens={m.conjuntos.map((c) => c.conjunto.nome)} variant="amber" prefixo="♪ " />
                   </div>
                 )}

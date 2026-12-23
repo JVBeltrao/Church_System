@@ -1,8 +1,9 @@
 import { useEffect } from 'react'
+import { SISTEMA } from '@/config/igreja'
 
-/** Título da aba: "Membros · Gestão Igreja". Ajuda a navegar entre abas e leitores de tela. */
+/** Título da aba: "Membros · NEEMIAS". Ajuda a navegar entre abas e leitores de tela. */
 export function usePageTitle(titulo: string) {
   useEffect(() => {
-    document.title = `${titulo} · Gestão Igreja`
+    document.title = `${titulo} · ${SISTEMA.nome}`
   }, [titulo])
 }

@@ -1,5 +1,6 @@
 import { PrismaClient, StatusMembro, TipoEvento, RecorrenciaEvento } from '@prisma/client'
 import bcrypt from 'bcryptjs'
+import { chaveFuncao, garantirCatalogo } from './catalogo'
 
 const prisma = new PrismaClient()
 
@@ -24,41 +25,13 @@ async function main() {
   })
   console.log('✅ Usuário admin criado:', admin.email)
 
-  // Cargos
-  const cargos = await Promise.all([
-    prisma.cargo.upsert({ where: { nome: 'Pastor' }, update: {}, create: { nome: 'Pastor', descricao: 'Líder pastoral da igreja' } }),
-    prisma.cargo.upsert({ where: { nome: 'Presbítero' }, update: {}, create: { nome: 'Presbítero', descricao: 'Ancião da congregação' } }),
-    prisma.cargo.upsert({ where: { nome: 'Diácono' }, update: {}, create: { nome: 'Diácono', descricao: 'Servo da congregação' } }),
-    prisma.cargo.upsert({ where: { nome: 'Coord. Mocidade' }, update: {}, create: { nome: 'Coord. Mocidade', descricao: 'Coordenador(a) do ministério de jovens' } }),
-    prisma.cargo.upsert({ where: { nome: 'Auxiliar' }, update: {}, create: { nome: 'Auxiliar', descricao: 'Auxiliar da congregação' } }),
-    prisma.cargo.upsert({ where: { nome: 'Secretária' }, update: {}, create: { nome: 'Secretária', descricao: 'Secretaria da igreja' } }),
-  ])
-  console.log(`✅ ${cargos.length} cargos criados`)
-
-  // Categorias (professores EBD por subcategoria, músicos, mídia)
-  const categorias = await Promise.all(
-    [
-      { nome: 'Professor(a) EBD — Irmãs', grupo: 'EBD' },
-      { nome: 'Professor(a) EBD — Irmãos', grupo: 'EBD' },
-      { nome: 'Professor(a) EBD — Juvenis', grupo: 'EBD' },
-      { nome: 'Professor(a) EBD — Crianças', grupo: 'EBD' },
-      { nome: 'Professor(a) EBD — Jovens', grupo: 'EBD' },
-      { nome: 'Músico', grupo: 'Louvor' },
-      { nome: 'Mídia', grupo: 'Mídia' },
-    ].map((c) => prisma.categoria.upsert({ where: { nome: c.nome }, update: {}, create: c }))
-  )
-  console.log(`✅ ${categorias.length} categorias criadas`)
-
-  // Conjuntos musicais
-  const conjuntos = await Promise.all(
-    ['Lírios dos Vales', 'Colunas de Prata', 'Filhas de Jerusalém', 'Oráculos de Deus'].map((nome) =>
-      prisma.conjuntoMusical.upsert({ where: { nome }, update: {}, create: { nome } })
-    )
-  )
-  console.log(`✅ ${conjuntos.length} conjuntos musicais criados`)
+  // Catálogo: cargos, ministérios e conjuntos (prisma/catalogo.ts)
+  const catalogo = await garantirCatalogo(prisma)
+  const idCargo = (nome: string) => catalogo.cargos.get(nome)!
+  const idFuncao = (grupo: string, nome: string) => catalogo.funcoes.get(chaveFuncao(grupo, nome))!
+  console.log('✅ Catálogo (cargos, ministérios e conjuntos) criado')
 
   // Membros
-  const [cargoPastor, , , , cargoAuxiliar, cargoSecretaria] = cargos
   const membro1 = await prisma.membro.create({
     data: {
       nomeCompleto: 'Roberto Silva',
@@ -66,7 +39,7 @@ async function main() {
       telefone: '(83) 99999-0001',
       email: 'pastor@igreja.com',
       status: StatusMembro.ATIVO,
-      cargos: { create: [{ cargoId: cargoPastor.id }] },
+      cargos: { create: [{ cargoId: idCargo('Pastor') }] },
     },
   })
   const membro2 = await prisma.membro.create({
@@ -75,9 +48,9 @@ async function main() {
       dataNascimento: new Date('1985-06-01'),
       telefone: '(83) 99999-0002',
       status: StatusMembro.ATIVO,
-      cargos: { create: [{ cargoId: cargoSecretaria.id }] },
-      categorias: { create: [{ categoriaId: categorias[5].id }] }, // Músico
-      conjuntos: { create: [{ conjuntoId: conjuntos[2].id }] }, // Filhas de Jerusalém
+      cargos: { create: [{ cargoId: idCargo('Secretário') }] },
+      categorias: { create: [{ categoriaId: idFuncao('Louvor', 'Músico') }] },
+      conjuntos: { create: [{ conjuntoId: catalogo.conjuntos.get('Filhas de Jerusalém')! }] },
     },
   })
   await prisma.membro.create({
@@ -86,8 +59,8 @@ async function main() {
       dataNascimento: new Date('1995-06-05'),
       telefone: '(83) 99999-0003',
       status: StatusMembro.ATIVO,
-      cargos: { create: [{ cargoId: cargoAuxiliar.id }] },
-      categorias: { create: [{ categoriaId: categorias[4].id }] }, // Professor EBD Jovens
+      cargos: { create: [{ cargoId: idCargo('Auxiliar') }] },
+      categorias: { create: [{ categoriaId: idFuncao('EBD', 'Professor(a) — Jovens') }] },
     },
   })
   console.log('✅ Membros criados')

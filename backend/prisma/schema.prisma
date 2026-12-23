@@ -94,12 +94,15 @@ model MembroCargo {
 
 // Categoria: classificação operacional (Professor EBD - subcategoria, Músico, Mídia)
 // separada de Cargo, que representa função/liderança.
+/// Função dentro de um ministério (a tela chama de "Ministérios"): grupo = ministério, nome = função.
+/// O mesmo nome pode se repetir em ministérios diferentes (ex.: "Dirigente das irmãs" no Louvor e na Oração).
 model Categoria {
   id      String @id @default(uuid())
-  nome    String @unique
+  nome    String
   grupo   String?
   membros MembroCategoria[]
 
+  @@unique([grupo, nome])
   @@map("categorias")
 }
 
