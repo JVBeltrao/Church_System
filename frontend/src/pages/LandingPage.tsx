@@ -7,6 +7,7 @@ import LogoIgreja from '@/components/marca/LogoIgreja'
 import MenuDrawer from '@/components/public/MenuDrawer'
 import EventosPublicosSection from '@/components/public/EventosPublicosSection'
 import RedesSociaisSection from '@/components/public/RedesSociaisSection'
+import LocalizacaoSection from '@/components/public/LocalizacaoSection'
 import GaleriaFotos from '@/components/public/GaleriaFotos'
 import CampanhaPublicaPage from './CampanhaPublicaPage'
 import MaoAmigaPublicaPage from './MaoAmigaPublicaPage'
@@ -35,8 +36,9 @@ function Secao({
   return (
     <section id={id} className={`scroll-mt-16 px-4 py-14 ${fundo}`}>
       <div className="text-center mb-8 max-w-2xl mx-auto">
-        <h2 className="text-2xl font-bold text-gray-900">{titulo}</h2>
-        {subtitulo && <p className="mt-2 text-sm text-gray-500">{subtitulo}</p>}
+        <h2 className="text-2xl md:text-3xl font-bold text-primary-500">{titulo}</h2>
+        <span className="block mx-auto mt-3 h-1 w-12 rounded-full bg-primary-500" aria-hidden />
+        {subtitulo && <p className="mt-3 text-sm text-gray-600">{subtitulo}</p>}
       </div>
       {children}
     </section>
@@ -63,10 +65,10 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur flex items-center justify-between px-4 md:px-8 h-16 border-b border-gray-100">
+      <header className="sticky top-0 z-40 bg-primary-500 flex items-center justify-between px-4 md:px-8 h-16 shadow-md">
         <Link to="/" className="flex items-center gap-2 min-w-0">
           <LogoIgreja tamanho={36} />
-          <span className="font-semibold text-gray-900 text-sm md:text-base truncate">
+          <span className="font-semibold text-destaque-500 text-sm md:text-base truncate">
             {IGREJA.nome} — {IGREJA.complemento}
           </span>
         </Link>
@@ -83,7 +85,7 @@ export default function LandingPage() {
         id="redes-sociais"
         titulo="Siga a nossa igreja"
         subtitulo="Acompanhe avisos, cultos e novidades pelas nossas redes."
-        fundo="bg-destaque-300/40"
+        fundo="bg-destaque-500"
       >
         <RedesSociaisSection redes={redes} />
       </Secao>
@@ -96,7 +98,7 @@ export default function LandingPage() {
         id="campanha"
         titulo={IGREJA.campanha}
         subtitulo="Cada contribuição ajuda a equipar nossa igreja. Escolha um item e colabore com o valor que puder."
-        fundo="bg-destaque-300/40"
+        fundo="bg-destaque-500"
       >
         <CampanhaPublicaPage embedded />
       </Secao>
@@ -109,8 +111,12 @@ export default function LandingPage() {
         <MaoAmigaPublicaPage embedded />
       </Secao>
 
-      <footer id="contato" className="px-4 py-10 bg-gray-900 text-gray-300 text-sm text-center">
-        <p className="font-semibold text-white">
+      <Secao id="localizacao" titulo="Onde estamos" subtitulo="Venha nos visitar. Será uma alegria receber você." fundo="bg-destaque-500">
+        <LocalizacaoSection />
+      </Secao>
+
+      <footer id="contato" className="px-4 py-10 bg-primary-700 text-destaque-200 text-sm text-center">
+        <p className="font-semibold text-destaque-500">
           {IGREJA.nome} — {IGREJA.complemento}
         </p>
         <p className="mt-1 inline-flex items-center gap-1">
@@ -119,13 +125,13 @@ export default function LandingPage() {
         <div className="mt-6">
           <Link
             to="/login"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-600 text-gray-200 hover:bg-gray-800 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-destaque-500/50 text-destaque-500 hover:bg-primary-600 transition-colors"
           >
             <Lock size={14} /> Login ADM
           </Link>
         </div>
-        <p className="mt-6 text-xs text-gray-400">
-          <Link to="/privacidade" className="underline hover:text-gray-200">Aviso de privacidade (LGPD)</Link>
+        <p className="mt-6 text-xs text-destaque-300/80">
+          <Link to="/privacidade" className="underline hover:text-destaque-500">Aviso de privacidade (LGPD)</Link>
         </p>
       </footer>
     </div>

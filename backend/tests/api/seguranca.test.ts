@@ -19,6 +19,8 @@ describe('cabeçalhos de segurança e rotas básicas', () => {
     expect(r.headers['x-powered-by']).toBeUndefined()
     expect(r.headers['x-content-type-options']).toBe('nosniff')
     expect(r.headers['content-security-policy']).toMatch(/default-src 'self'/)
+    // Só o Google Maps pode aparecer em quadro (mapa de localização da página inicial)
+    expect(r.headers['content-security-policy']).toMatch(/frame-src https:\/\/www\.google\.com https:\/\/maps\.google\.com/)
   })
 
   it('GET /ready consulta o banco', async () => {

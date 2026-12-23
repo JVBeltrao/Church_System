@@ -52,7 +52,7 @@ export default function GaleriaFotos({ fotos, titulo, texto, intervalo = 6000 }:
       id="inicio"
       aria-roledescription="carrossel"
       aria-label="Fotos da igreja"
-      className="relative h-[62vh] min-h-[380px] max-h-[680px] overflow-hidden bg-gray-900"
+      className="relative h-[62vh] min-h-[380px] max-h-[680px] overflow-hidden bg-primary-700"
       onMouseEnter={() => setPausado(true)}
       onMouseLeave={() => setPausado(false)}
       onFocus={() => setPausado(true)}
@@ -75,7 +75,7 @@ export default function GaleriaFotos({ fotos, titulo, texto, intervalo = 6000 }:
       ))}
 
       {/* Escurece a parte de baixo para o texto ficar legível sobre qualquer foto */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/10" aria-hidden />
+      <div className="absolute inset-0 bg-gradient-to-t from-primary-900/85 via-primary-700/30 to-black/10" aria-hidden />
 
       <div className="absolute inset-x-0 bottom-0 px-4 pb-14 md:pb-16 text-center text-white">
         <h1 className="text-3xl md:text-5xl font-bold drop-shadow">{titulo}</h1>

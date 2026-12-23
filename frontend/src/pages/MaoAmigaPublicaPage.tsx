@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import QRCode from 'qrcode'
 import { Check, Copy, Minus, Plus } from 'lucide-react'
 import api from '@/services/api'
-import { MAO_AMIGA, chavePixParaCopiar } from '@/config/igreja'
+import { CORES, MAO_AMIGA, chavePixParaCopiar } from '@/config/igreja'
+import { gerarPixCopiaECola } from '@/utils/pix'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 
@@ -111,13 +113,33 @@ export default function MaoAmigaPublicaPage({ embedded = false }: Props) {
 
   const valorPixFinal = valorPix ?? (Number(outroValor.replace(',', '.')) || 0)
 
-  async function copiarChave() {
+  // Código "Pix copia e cola" (e o QR code) já com o valor escolhido: a chave não aparece escrita na página.
+  const codigoPix = useMemo(
+    () =>
+      gerarPixCopiaECola({
+        chave: chavePixParaCopiar(MAO_AMIGA.chavePix),
+        recebedor: MAO_AMIGA.recebedorPix,
+        cidade: MAO_AMIGA.cidadePix,
+        valor: valorPixFinal > 0 ? valorPixFinal : undefined,
+      }),
+    [valorPixFinal]
+  )
+  const [qrPix, setQrPix] = useState('')
+  useEffect(() => {
+    let ativo = true
+    QRCode.toDataURL(codigoPix, { margin: 1, width: 220, color: { dark: CORES.primaria, light: '#ffffff' } })
+      .then((url) => ativo && setQrPix(url))
+      .catch(() => ativo && setQrPix(''))
+    return () => { ativo = false }
+  }, [codigoPix])
+
+  async function copiarCodigoPix() {
     try {
-      await navigator.clipboard.writeText(chavePixParaCopiar(MAO_AMIGA.chavePix))
+      await navigator.clipboard.writeText(codigoPix)
       setCopiado(true)
       setTimeout(() => setCopiado(false), 2000)
     } catch {
-      setErroPix('Não foi possível copiar. Selecione a chave e copie manualmente.')
+      setErroPix('Não foi possível copiar. Use o QR code para pagar.')
     }
   }
 
@@ -373,19 +395,24 @@ export default function MaoAmigaPublicaPage({ embedded = false }: Props) {
                   />
                 </div>
 
-                <p className="text-xs font-medium text-gray-600 mt-4 mb-2">2. Faça o Pix para a chave</p>
-                <div className="bg-green-50 rounded-xl p-3 flex items-center gap-3">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs text-gray-500">Chave Pix</p>
-                    <p className="font-semibold text-gray-900 text-sm break-all">{MAO_AMIGA.chavePix}</p>
+                <p className="text-xs font-medium text-gray-600 mt-4 mb-2">2. Faça o Pix</p>
+                <div className="bg-green-50 rounded-xl p-3 flex flex-col sm:flex-row items-center gap-3">
+                  {qrPix && (
+                    <img src={qrPix} width={120} height={120} alt="QR code do Pix para o Projeto Mão Amiga" className="rounded-lg bg-white p-1 flex-shrink-0" />
+                  )}
+                  <div className="flex-1 min-w-0 text-center sm:text-left">
+                    <p className="text-sm text-gray-700">
+                      Escaneie o QR code no app do banco ou copie o código e use <strong>Pix copia e cola</strong>.
+                    </p>
+                    {valorPixFinal > 0 && <p className="text-xs text-gray-500 mt-1">O valor de {fmtReais(valorPixFinal)} já vai no código.</p>}
+                    <button
+                      type="button"
+                      onClick={copiarCodigoPix}
+                      className="mt-2 inline-flex items-center gap-1.5 text-sm text-green-700 border border-green-300 rounded-lg px-3 py-1.5 hover:bg-green-100"
+                    >
+                      {copiado ? <><Check size={14} /> Código copiado!</> : <><Copy size={14} /> Copiar código Pix</>}
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={copiarChave}
-                    className="flex-shrink-0 inline-flex items-center gap-1 text-xs text-green-700 border border-green-300 rounded-lg px-2.5 py-1.5 hover:bg-green-100"
-                  >
-                    {copiado ? <><Check size={12} /> Copiado!</> : <><Copy size={12} /> Copiar</>}
-                  </button>
                 </div>
               </div>
 

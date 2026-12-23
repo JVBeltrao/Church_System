@@ -5,10 +5,10 @@
 @layer base {
   /* Valores iniciais (azul e bege da logo); src/config/tema.ts os recalcula a partir de config/igreja.ts. */
   :root {
-    --cor-primaria-50: 240 241 244; --cor-primaria-100: 222 225 232; --cor-primaria-200: 190 195 209; --cor-primaria-300: 146 154 179; --cor-primaria-400: 102 114 149;
-    --cor-primaria-500: 63 78 121; --cor-primaria-600: 37 54 103; --cor-primaria-700: 30 43 82; --cor-primaria-800: 22 32 62; --cor-primaria-900: 15 22 41;
-    --cor-destaque-50: 255 253 252; --cor-destaque-100: 255 251 248; --cor-destaque-200: 254 248 240; --cor-destaque-300: 254 242 230; --cor-destaque-400: 253 238 221;
-    --cor-destaque-500: 252 233 212; --cor-destaque-600: 252 230 206; --cor-destaque-700: 202 184 165; --cor-destaque-800: 151 138 124; --cor-destaque-900: 101 92 82;
+    --cor-primaria-50: 240 241 244; --cor-primaria-100: 222 225 232; --cor-primaria-200: 190 195 209; --cor-primaria-300: 146 154 179; --cor-primaria-400: 92 104 141;
+    --cor-primaria-500: 37 54 103; --cor-primaria-600: 31 46 88; --cor-primaria-700: 26 38 72; --cor-primaria-800: 20 30 57; --cor-primaria-900: 15 22 41;
+    --cor-destaque-50: 255 253 252; --cor-destaque-100: 255 251 248; --cor-destaque-200: 254 248 240; --cor-destaque-300: 254 242 230; --cor-destaque-400: 253 236 218;
+    --cor-destaque-500: 252 230 206; --cor-destaque-600: 214 196 175; --cor-destaque-700: 176 161 144; --cor-destaque-800: 139 126 113; --cor-destaque-900: 101 92 82;
   }
   body { @apply bg-gray-50 text-gray-900 antialiased; }
 }

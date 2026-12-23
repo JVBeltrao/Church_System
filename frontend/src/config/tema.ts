@@ -18,7 +18,10 @@ function misturar(a: RGB, b: RGB, peso: number): RGB {
 const BRANCO: RGB = [255, 255, 255]
 const PRETO: RGB = [0, 0, 0]
 
-/** Tons de 50 a 900. A cor base é o tom 600; os mais claros puxam para o branco, os mais escuros para o preto. */
+/**
+ * Tons de 50 a 900. A cor da marca é o tom 500 (o mais usado em botões, títulos e destaques);
+ * os mais claros puxam para o branco, os mais escuros para o preto.
+ */
 export function gerarPaleta(hex: string): Record<number, RGB> {
   const base = hexParaRgb(hex)
   return {
@@ -26,11 +29,11 @@ export function gerarPaleta(hex: string): Record<number, RGB> {
     100: misturar(base, BRANCO, 0.85),
     200: misturar(base, BRANCO, 0.7),
     300: misturar(base, BRANCO, 0.5),
-    400: misturar(base, BRANCO, 0.3),
-    500: misturar(base, BRANCO, 0.12),
-    600: base,
-    700: misturar(base, PRETO, 0.2),
-    800: misturar(base, PRETO, 0.4),
+    400: misturar(base, BRANCO, 0.25),
+    500: base,
+    600: misturar(base, PRETO, 0.15),
+    700: misturar(base, PRETO, 0.3),
+    800: misturar(base, PRETO, 0.45),
     900: misturar(base, PRETO, 0.6),
   }
 }

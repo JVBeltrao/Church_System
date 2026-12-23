@@ -4,7 +4,7 @@ import api from '@/services/api'
 import { Menu, LayoutDashboard, Users, Cake, CalendarDays, Wrench, Gift, HeartHandshake, KeyRound, LogOut, ExternalLink } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import AlterarSenhaModal from './AlterarSenhaModal'
-import { IGREJA, SISTEMA } from '@/config/igreja'
+import { IGREJA } from '@/config/igreja'
 import LogoIgreja from '@/components/marca/LogoIgreja'
 
 // Cada módulo tem a sua cor (a mesma dos indicadores do dashboard)
@@ -58,8 +58,8 @@ export default function AdminLayout() {
         <div className="h-14 flex items-center gap-2.5 px-4 border-b border-gray-100">
           <LogoIgreja tamanho={32} />
           <span className="leading-tight min-w-0">
-            <span className="block text-sm font-semibold text-gray-800">{SISTEMA.nome}</span>
-            <span className="block text-[11px] text-gray-500 truncate">{IGREJA.nomeCurto}</span>
+            <span className="block text-sm font-semibold text-primary-500">{IGREJA.sigla}</span>
+            <span className="block text-[11px] text-gray-500 truncate">Painel administrativo</span>
           </span>
         </div>
         <nav className="flex-1 p-2 space-y-0.5 overflow-y-auto">
@@ -113,7 +113,7 @@ export default function AdminLayout() {
           >
             <Menu size={20} />
           </button>
-          <span className="text-sm font-semibold text-gray-800">{SISTEMA.nome}</span>
+          <span className="text-sm font-semibold text-primary-500">{IGREJA.sigla}</span>
         </header>
         <main id="conteudo" className="flex-1 overflow-y-auto print:overflow-visible" tabIndex={-1}>
           <Outlet />

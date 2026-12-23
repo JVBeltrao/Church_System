@@ -1,16 +1,15 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
-import { CORES, IGREJA, SISTEMA } from './src/config/igreja'
+import { CORES, IGREJA } from './src/config/igreja'
 
 // Preenche o index.html (título da aba, descrição, cor do navegador) com a identidade da igreja,
 // para que tudo venha de um único lugar: src/config/igreja.ts.
 function identidadeNoHtml(): Plugin {
   const valores: Record<string, string> = {
-    SISTEMA_NOME: SISTEMA.nome,
+    IGREJA_SIGLA: IGREJA.sigla,
     IGREJA_NOME: IGREJA.nome,
     IGREJA_COMPLEMENTO: IGREJA.complemento,
-    IGREJA_NOME_CURTO: IGREJA.nomeCurto,
     COR_PRIMARIA: CORES.primaria,
   }
   return {

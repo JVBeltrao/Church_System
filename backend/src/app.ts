@@ -28,6 +28,8 @@ app.use(
         'script-src': ["'self'"],
         'connect-src': ["'self'"],
         'frame-ancestors': ["'none'"],
+        // Mapa do Google Maps no bloco "Onde estamos" da página inicial
+        'frame-src': ['https://www.google.com', 'https://maps.google.com'],
         'form-action': ["'self'"],
         'object-src': ["'none'"],
       },

@@ -7,7 +7,7 @@
 // Os valores cadastrados no banco (/publico/config) têm prioridade sobre os daqui; estes
 // valem enquanto o administrador ainda não os cadastrou.
 
-/** O sistema em si (aparece no login, no menu do painel e no título da aba). */
+/** Nome interno do projeto (TCC). Não aparece no site: lá vale a identidade da igreja. */
 export const SISTEMA = {
   nome: 'NEEMIAS',
   descricao: 'Núcleo Eclesiástico de Eventos, Membros, Infraestrutura e Ação Social',
@@ -16,10 +16,16 @@ export const SISTEMA = {
 export const IGREJA = {
   nome: 'Assembleia de Deus',
   complemento: 'Jardim Cidade Universitária',
-  /** Forma curta, usada onde há pouco espaço (login, título da aba). */
+  /** Sigla: título da aba, login e menu do painel. */
+  sigla: 'ADJCU',
+  /** Forma curta, usada onde há pouco espaço. */
   nomeCurto: 'AD Jardim Cidade Universitária',
   cidade: 'João Pessoa — PB',
   endereco: 'Rua Rejane Freire Correia, 596 — João Pessoa, PB',
+  /** Texto usado para achar a igreja no Google Maps (mapa da página inicial e "Como chegar"). */
+  enderecoMapa: 'Rua Rejane Freire Correia, 596, João Pessoa - PB',
+  /** Quando há culto: aparece no bloco de localização. Vazio = não mostra. */
+  horarios: '',
   /** Frase de boas-vindas da página pública. */
   lema: 'Uma família que partilha a vida e caminha com Cristo.',
   /** Arquivo em frontend/public/ */
@@ -70,8 +76,14 @@ export const FOTOS_IGREJA: { src: string; alt: string; legenda?: string }[] = [
 
 // Projeto Mão Amiga (página pública)
 export const MAO_AMIGA = {
-  /** Chave Pix do tipo telefone: exibida como está e copiada só com os dígitos. */
+  /**
+   * Chave Pix (telefone). Não aparece escrita na página: o doador paga pelo QR code ou pelo
+   * "Pix copia e cola", que já levam a chave e o valor.
+   */
   chavePix: '(83) 99694-1235',
+  /** Nome e cidade que vão dentro do código Pix (o app do banco mostra o titular real da conta). */
+  recebedorPix: 'Mao Amiga ADJCU',
+  cidadePix: 'Joao Pessoa',
   /** WhatsApp para receber o comprovante do Pix. Vazio = sem botão de WhatsApp. */
   whatsapp: REDES_FALLBACK.whatsappContato,
   entrega: 'na igreja, nos horários de culto',

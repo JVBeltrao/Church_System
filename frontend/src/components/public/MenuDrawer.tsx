@@ -8,6 +8,7 @@ const LINKS = [
   { href: '#eventos', label: 'Eventos' },
   { href: '#campanha', label: 'Campanha' },
   { href: '#mao-amiga', label: 'Mão Amiga' },
+  { href: '#localizacao', label: 'Localização' },
 ]
 
 export default function MenuDrawer() {
@@ -28,19 +29,19 @@ export default function MenuDrawer() {
 
   return (
     <>
-      <button onClick={() => setAberto(true)} aria-label="Abrir menu" className="md:hidden p-2 text-gray-700">
+      <button onClick={() => setAberto(true)} aria-label="Abrir menu" className="md:hidden p-2 text-destaque-500">
         <Menu size={26} />
       </button>
 
-      <nav className="hidden md:flex items-center gap-6 text-sm text-gray-600">
+      <nav className="hidden md:flex items-center gap-6 text-sm text-destaque-200">
         {LINKS.map((link) => (
-          <a key={link.href} href={link.href} className="hover:text-primary-600">
+          <a key={link.href} href={link.href} className="hover:text-destaque-500 transition-colors">
             {link.label}
           </a>
         ))}
         <Link
           to="/login"
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary-500 text-white font-medium hover:bg-primary-600 transition-colors"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-destaque-500 text-primary-500 font-semibold hover:bg-destaque-400 transition-colors"
         >
           <Lock size={14} /> Login ADM
         </Link>
@@ -53,7 +54,7 @@ export default function MenuDrawer() {
               <X size={22} />
             </button>
             {LINKS.map((link) => (
-              <a key={link.href} href={link.href} onClick={() => setAberto(false)} className="text-gray-700 text-lg font-medium">
+              <a key={link.href} href={link.href} onClick={() => setAberto(false)} className="text-primary-500 text-lg font-medium">
                 {link.label}
               </a>
             ))}

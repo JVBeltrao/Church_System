@@ -87,6 +87,11 @@ export default function PrivacidadePage() {
             O acesso é feito por conexão criptografada (HTTPS), as senhas são guardadas de forma irreversível e há limite
             de tentativas de login. O sistema não usa cookies de rastreamento nem ferramentas de publicidade.
           </p>
+          <p>
+            O mapa do bloco &ldquo;Onde estamos&rdquo;, na página inicial, é do Google Maps. Ao exibi-lo, o Google pode
+            registrar dados de navegação conforme a política de privacidade dele. Os botões &ldquo;Como chegar&rdquo; e
+            &ldquo;Abrir no Google Maps&rdquo; levam ao site do Google.
+          </p>
         </Secao>
 
         <Secao titulo="Seus direitos">
