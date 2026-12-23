@@ -89,7 +89,8 @@ export default function PrivacidadePage() {
           </p>
           <p>
             O mapa do bloco &ldquo;Onde estamos&rdquo;, na página inicial, é do Google Maps. Ao exibi-lo, o Google pode
-            registrar dados de navegação conforme a política de privacidade dele.
+            registrar dados de navegação conforme a política de privacidade dele. O botão &ldquo;Como chegar&rdquo; leva
+            ao site do Google.
           </p>
         </Secao>
 
